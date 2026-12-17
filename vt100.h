@@ -15,6 +15,22 @@
 #ifndef VT100_H
 #define	VT100_H
 
+/*
+ * CHANGES
+ * - moveCursorAbsolute(h, v) sent ESC[h;vH: the cursor went to row h, column v.
+ *   Now h is the column and v the row, as documented. Code that swapped the
+ *   arguments to make up for it must swap them back.
+ * - ANSI_BOLD_OFF is 22 (21 is double underline in most terminals). 22 also
+ *   turns DIM off.
+ * - moveLine() is now a macro for moveCursorRelative() (same sequence, one
+ *   function less when both are used).
+ * - SGR2()/SGR3() declare the type of every parameter (standard C).
+ *
+ * The defines in this file work with any C compiler; vt100.c uses printf()
+ * and is meant for CCS. The LED and setup sequences are for real VT100
+ * terminals: most emulators (PuTTY, minicom...) ignore them.
+ */
+
 //setup
 #define ANSI_RST			"\x1Bc"		//Reset all terminal settings to default
 
@@ -86,7 +102,7 @@
 #define ANSI_INVISIBLE		8	//Invisible text  (not widely supported)
 #define ANSI_STRIKE			9	//Strike trough font
 
-#define ANSI_BOLD_OFF		21	//Bold font off / double underline ¿?
+#define ANSI_BOLD_OFF		22	//Bold and dim font off (normal intensity)
 #define ANSI_DIM_OFF		22	//Dim font off
 #define ANSI_ITALIC_OFF		23	//Italic font off
 #define ANSI_UNDERLINE_OFF	24	//Underline
@@ -116,6 +132,16 @@
 #define ANSI_B_CYAN			46	//Cyan
 #define ANSI_B_WHITE		47	//White
 #define ANSI_B_DEFAULT		49	//Default
+
+//functions (vt100.c)
+void moveCursorRelative(int num, char dir);
+void moveCursorAbsolute(int h, int v);
+#define moveLine(num, dir)	moveCursorRelative(num, dir)	//dir: ANSI_LINE_DOWN/ANSI_LINE_UP
+void SGR1(int val1);
+void SGR2(int val1, int val2);
+void SGR3(int val1, int val2, int val3);
+void ClsScr(void);
+void ColorTest(void);
 
 #endif	/* VT100_H */
 

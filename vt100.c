@@ -2,29 +2,22 @@
 
 /*
  * Move the cursor relative to the actual position
- * num = number of positions to move
- * dir = direction to move (use defines ANSI_CUR_UP/ANSI_CUR_DOWN/ANSI_CUR_RIGHT/ANSI_CUR_LEFT)
+ * num = number of positions to move (terminals take 0 as 1)
+ * dir = direction to move (use defines ANSI_CUR_UP/ANSI_CUR_DOWN/ANSI_CUR_RIGHT/ANSI_CUR_LEFT,
+ *       or ANSI_LINE_DOWN/ANSI_LINE_UP to also go to the beginning of the line)
  */
 void moveCursorRelative(int num, char dir){
 	printf("\x1B[%u%c", num, dir);
 }
 
 /*
- * Move the cursor to anywhere of the screen
- * h = horizontal position
- * v = vertical position
+ * Move the cursor to anywhere of the screen (1,1 is the top left corner)
+ * h = horizontal position (column)
+ * v = vertical position (row)
+ * The sequence is ESC[row;columnH, so v goes first.
  */
 void moveCursorAbsolute(int h, int v){
-	printf("\x1B[%u;%uH", h, v);
-}
-
-/*
- * Moves 'num' lines up/down, and set cursor at the beginning
- * num = number of lines to move
- * dir = direction to move (use defines ANSI_LINE_UP/ANSI_LINE_DOWN
- */
-void moveLine(int num, char dir){
-	printf("\x1B[%u%c", num, dir);
+	printf("\x1B[%u;%uH", v, h);
 }
 
 /*
@@ -39,7 +32,7 @@ void SGR1(int val1){
  * Select Graphic Rendition (SGR)
  * Accept 2 values
  */
-void SGR2(int val1, val2){
+void SGR2(int val1, int val2){
 	printf("\x1B[%u;%um", val1, val2);
 }
 
@@ -47,7 +40,7 @@ void SGR2(int val1, val2){
  * Select Graphic Rendition (SGR)
  * Accept 3 values
  */
-void SGR3(int val1, val2, val3){
+void SGR3(int val1, int val2, int val3){
 	printf("\x1B[%u;%u;%um", val1, val2, val3);
 }
 
@@ -55,9 +48,7 @@ void SGR3(int val1, val2, val3){
  * Reset attributes, clear screen and go top/left
  */
 void ClsScr(void){
-	printf(ANSI_RESET_ATTR);
-	printf(ANSI_CLS);
-	printf(ANSI_HOME);
+	printf(ANSI_RESET_ATTR ANSI_CLS ANSI_HOME);
 }
 
 /*
